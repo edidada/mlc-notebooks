@@ -162,9 +162,9 @@ def main():
     sch = ns["schedule_conv2d_in_mod"](mod_te)
     sch_script = sch.mod.script()
     (Path("results") / "scheduled_mod.py").write_text(sch_script, encoding="utf-8")
-    has_par = bool(re.search(r"T\.parallel\((?:0,\s*)?2704\)", sch_script))
-    has_unroll = bool(re.search(r"T\.unroll\((?:0,\s*)?8\)", sch_script))
-    has_vec = bool(re.search(r"T\.vectorized\((?:0,\s*)?4\)", sch_script))
+    has_par = bool(re.search(r"T\.parallel\((?:T\.int64\(|0,\s*(?:T\.int64\()?)?2704\)*\)", sch_script))
+    has_unroll = bool(re.search(r"T\.unroll\((?:T\.int64\(|0,\s*(?:T\.int64\()?)?8\)*\)", sch_script))
+    has_vec = bool(re.search(r"T\.vectorized\((?:T\.int64\(|0,\s*(?:T\.int64\()?)?4\)*\)", sch_script))
     assert has_par, f"Expected T.parallel(2704) in scheduled conv2d:\n{sch_script[:1500]}"
     assert has_unroll, "Expected T.unroll(8) in scheduled conv2d"
     assert has_vec, "Expected T.vectorized(4) in scheduled conv2d"
