@@ -38,7 +38,11 @@ def load_notebook_defs(nb_path: Path, namespace: dict):
         kept = [
             node
             for node in tree.body
-            if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+            if (
+                isinstance(node, ast.FunctionDef)
+                and node.name not in ("before_inline", "before_fuse")
+            )
+            or isinstance(node, ast.ClassDef)
             or (
                 isinstance(node, ast.Assign)
                 and any(
