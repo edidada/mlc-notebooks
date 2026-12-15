@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p results
-          python tests/verify_assignment1.py 2>&1 | tee results/verify.log
+          python -u -X faulthandler tests/verify_assignment1.py 2>&1 | tee results/verify.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
