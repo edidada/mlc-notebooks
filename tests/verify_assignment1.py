@@ -2,6 +2,7 @@ import ast
 import json
 import os
 import pickle as pkl
+import re
 import time
 from pathlib import Path
 
@@ -161,9 +162,12 @@ def main():
     sch = ns["schedule_conv2d_in_mod"](mod_te)
     sch_script = sch.mod.script()
     (Path("results") / "scheduled_mod.py").write_text(sch_script, encoding="utf-8")
-    assert "T.parallel(2704)" in sch_script, "Expected T.parallel(2704) in scheduled conv2d"
-    assert "T.unroll(8)" in sch_script, "Expected T.unroll(8) in scheduled conv2d"
-    assert "T.vectorized(4)" in sch_script, "Expected T.vectorized(4) in scheduled conv2d"
+    has_par = bool(re.search(r"T\.parallel\((?:0,\s*)?2704\)", sch_script))
+    has_unroll = bool(re.search(r"T\.unroll\((?:0,\s*)?8\)", sch_script))
+    has_vec = bool(re.search(r"T\.vectorized\((?:0,\s*)?4\)", sch_script))
+    assert has_par, f"Expected T.parallel(2704) in scheduled conv2d:\n{sch_script[:1500]}"
+    assert has_unroll, "Expected T.unroll(8) in scheduled conv2d"
+    assert has_vec, "Expected T.vectorized(4) in scheduled conv2d"
     assert "conv2d_nchw_init" in sch_script and "conv2d_nchw_update" in sch_script
 
     vm_sch = ns["build_mod"](sch.mod)
@@ -212,9 +216,9 @@ def main():
             "total": sch_total,
             "accuracy_pct": round(sch_acc, 4),
             "max_abs_diff_400": max_diff_sch,
-            "has_parallel_2704": "T.parallel(2704)" in sch_script,
-            "has_unroll_8": "T.unroll(8)" in sch_script,
-            "has_vectorized_4": "T.vectorized(4)" in sch_script,
+            "has_parallel_2704": has_par,
+            "has_unroll_8": has_unroll,
+            "has_vectorized_4": has_vec,
             "has_decomposed_init_update": ("conv2d_nchw_init" in sch_script and "conv2d_nchw_update" in sch_script),
             "latency_ms": round(ms_after, 4),
             "speedup_vs_unscheduled": round(speedup, 3),
