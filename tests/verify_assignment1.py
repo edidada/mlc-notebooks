@@ -5,12 +5,6 @@ import pickle as pkl
 import time
 from pathlib import Path
 
-import numpy as np
-import torch
-import torch.nn.functional as F
-import torchvision
-from torch import nn
-from torchvision import transforms
 import tvm
 import tvm.testing
 from tvm import relax, te, topi
@@ -18,6 +12,13 @@ try:
     from tvm.script import tir as T
 except ImportError:
     from tvm.script import tirx as T
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+import torchvision
+from torch import nn
+from torchvision import transforms
 
 
 def load_notebook_defs(nb_path: Path, namespace: dict):
