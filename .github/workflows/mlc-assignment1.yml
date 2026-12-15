@@ -19,13 +19,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install --pre -U -f https://mlc.ai/wheels mlc-ai-nightly-cpu
           pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
-          pip install numpy
+          pip install numpy pytest
       - name: Download official FashionMNIST pretrained weights
         run: |
           curl -fSL -o fasionmnist_mlp_assignment_params.pkl \
             https://github.com/mlc-ai/web-data/raw/main/models/fasionmnist_mlp_assignment_params.pkl
       - name: Run MLC Assignment 1 verification suite
         run: |
+          set -euo pipefail
           mkdir -p results
           python tests/verify_assignment1.py 2>&1 | tee results/verify.log
       - uses: actions/upload-artifact@v4
