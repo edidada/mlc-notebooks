@@ -126,12 +126,8 @@ def main():
     assert pt_acc >= 82.0, f"Unexpectedly low pretrained PyTorch accuracy: {pt_acc}"
 
     # 2. Section 2: emit_te Relax IRModule
-    print("[DEBUG] calling create_model_via_emit_te", flush=True)
     mod_te = ns["create_model_via_emit_te"]()
-    print("[DEBUG] created mod_te:", [gv.name_hint for gv in mod_te.get_global_vars()], flush=True)
-    print("[DEBUG] compiling mod_te with target='llvm'", flush=True)
     vm_te = ns["build_mod"](mod_te)
-    print("[DEBUG] built vm_te:", type(vm_te), flush=True)
     max_diff_te = 0.0
     with torch.no_grad():
         for data, _ in subset_loader:
