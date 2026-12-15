@@ -14,7 +14,10 @@ from torchvision import transforms
 import tvm
 import tvm.testing
 from tvm import relax, te, topi
-from tvm.script import tir as T
+try:
+    from tvm.script import tir as T
+except ImportError:
+    from tvm.script import tirx as T
 
 
 def load_notebook_defs(nb_path: Path, namespace: dict):
